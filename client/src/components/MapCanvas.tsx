@@ -629,7 +629,10 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, Props>(function MapCa
         className={`w-full h-full ${pickMode ? 'cursor-crosshair' : ''}`}
       />
       {pickMode && (
-        <div className="pointer-events-none fixed top-24 left-1/2 -translate-x-1/2 z-30 glass-pill px-4 py-2 rounded-full text-xs font-bold text-amber-300 border-amber-500/40 whitespace-nowrap">
+        <div
+          className="pointer-events-none fixed left-1/2 -translate-x-1/2 z-30 glass-pill px-4 py-2 rounded-full text-xs font-bold text-amber-300 border-amber-500/40 whitespace-nowrap"
+          style={{ top: 'calc(env(safe-area-inset-top, 0px) + 126px)' }}
+        >
           {pickMode === 'fake_location' && 'Tap map to plant Fake Location decoy'}
           {pickMode === 'drop' && 'Tap map to spawn Ability Drop'}
           {pickMode === 'zone_center' && 'Tap map to place circle zone center'}
