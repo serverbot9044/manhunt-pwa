@@ -266,7 +266,7 @@ export function OnboardingView({ initialRoomCode = '', onCreateOpen, onJoinRoom 
       </motion.div>
 
       <p className="text-center text-[10px] text-slate-500 font-medium pt-2">
-        Works on Android Chrome &amp; iOS Safari • Free OpenFreeMap + Esri Satellite
+        iOS Safari &amp; Android Chrome • 100% Free Maps
       </p>
     </div>
   );

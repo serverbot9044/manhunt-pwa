@@ -44,16 +44,64 @@ export function CreateGameSheet({ open, onClose, onCreate }: Props) {
       title="Create Game"
       subtitle="Pick a 1-tap preset or tweak Pro rules below"
       heightClass="max-h-[86dvh]"
+      footerSlot={
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void submit()}
+          className="cursor-pointer w-full h-14 rounded-2xl bg-[#FF3B5C] active:scale-[0.98] text-white font-black text-base flex items-center justify-center gap-2 shadow-lg shadow-[#FF3B5C]/30 disabled:opacity-60 transition-all"
+        >
+          <Play className="w-5 h-5 fill-current" />
+          <span>{busy ? 'Creating Lobby…' : 'Open Lobby'}</span>
+        </button>
+      }
     >
-      <div className="flex flex-col gap-3 pb-4">
+      <div className="flex flex-col gap-3 pb-3">
         <input
           type="text"
           maxLength={32}
           value={gameName}
           onChange={(e) => setGameName(e.target.value)}
           placeholder="Optional room title (e.g. Friday Night Chase)"
-          className="w-full h-11 rounded-xl bg-black/40 border border-white/10 px-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
+          className="w-full h-11 rounded-xl bg-black/40 border border-white/15 px-3.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400"
         />
+
+        {/* 1-Tap Ping Frequency Selector (Prominently visible above presets!) */}
+        <div className="rounded-2xl bg-black/35 border border-white/15 p-3 flex flex-col gap-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-white">Location Pings Every</span>
+            <span className="font-extrabold text-emerald-400 tabular-nums">
+              {rules.pingIntervalSeconds < 60
+                ? `${rules.pingIntervalSeconds}s`
+                : `${Math.round(rules.pingIntervalSeconds / 60)} min`}
+            </span>
+          </div>
+          <div className="grid grid-cols-5 gap-1.5">
+            {([
+              [30, '30s'],
+              [60, '1m'],
+              [120, '2m'],
+              [180, '3m'],
+              [300, '5m'],
+            ] as const).map(([sec, label]) => {
+              const active = rules.pingIntervalSeconds === sec;
+              return (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => setRules((r) => ({ ...r, pingIntervalSeconds: sec }))}
+                  className={`cursor-pointer h-9 rounded-xl text-xs font-extrabold tabular-nums transition-all active:scale-95 ${
+                    active
+                      ? 'bg-emerald-500 text-[#0B0D11] border border-emerald-200 shadow-sm'
+                      : 'bg-white/[0.08] border border-white/20 text-slate-100'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {/* 1-Tap Preset Cards */}
         <div className="grid grid-cols-1 gap-2">
@@ -64,10 +112,10 @@ export function CreateGameSheet({ open, onClose, onCreate }: Props) {
                 key={p.mode}
                 type="button"
                 onClick={() => pickPreset(p.mode)}
-                className={`text-left rounded-2xl p-3.5 border transition-all active:scale-[0.99] ${
+                className={`cursor-pointer text-left rounded-2xl p-3.5 border transition-all active:scale-[0.99] ${
                   active
-                    ? 'bg-white/10 border-white/40'
-                    : 'bg-white/[0.03] border-white/[0.08]'
+                    ? 'bg-white/12 border-white/45 shadow-md'
+                    : 'bg-white/[0.04] border-white/12'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -91,48 +139,11 @@ export function CreateGameSheet({ open, onClose, onCreate }: Props) {
           })}
         </div>
 
-        {/* 1-Tap Ping Frequency Selector */}
-        <div className="rounded-2xl bg-black/35 border border-white/10 p-3 flex flex-col gap-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-bold text-white">Location Pings Every</span>
-            <span className="font-extrabold text-emerald-400 tabular-nums">
-              {rules.pingIntervalSeconds < 60
-                ? `${rules.pingIntervalSeconds}s`
-                : `${Math.round(rules.pingIntervalSeconds / 60)} min`}
-            </span>
-          </div>
-          <div className="grid grid-cols-5 gap-1.5">
-            {([
-              [30, '30s'],
-              [60, '1m'],
-              [120, '2m'],
-              [180, '3m'],
-              [300, '5m'],
-            ] as const).map(([sec, label]) => {
-              const active = rules.pingIntervalSeconds === sec;
-              return (
-                <button
-                  key={sec}
-                  type="button"
-                  onClick={() => setRules((r) => ({ ...r, pingIntervalSeconds: sec }))}
-                  className={`h-9 rounded-xl text-xs font-extrabold tabular-nums transition-all ${
-                    active
-                      ? 'bg-emerald-500 text-[#0B0D11]'
-                      : 'bg-white/[0.06] border border-white/10 text-slate-200'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
         {/* Collapsible Customize Rules Drawer */}
         <button
           type="button"
           onClick={() => setShowCustom((v) => !v)}
-          className="w-full h-11 rounded-xl bg-white/[0.06] border border-white/10 px-4 flex items-center justify-between text-xs font-bold text-slate-200"
+          className="cursor-pointer w-full h-11 rounded-xl bg-white/[0.08] border border-white/20 px-4 flex items-center justify-between text-xs font-extrabold text-slate-100 active:scale-[0.99] transition-all"
         >
           <span>Customize Pro Rules</span>
           {showCustom ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -233,16 +244,6 @@ export function CreateGameSheet({ open, onClose, onCreate }: Props) {
             )}
           </div>
         )}
-
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void submit()}
-          className="w-full h-14 rounded-2xl bg-[#FF3B5C] active:scale-[0.98] text-white font-black text-base flex items-center justify-center gap-2 shadow-lg shadow-[#FF3B5C]/30 disabled:opacity-60"
-        >
-          <Play className="w-5 h-5 fill-current" />
-          <span>{busy ? 'Creating Lobby…' : 'Open Lobby'}</span>
-        </button>
       </div>
     </BottomSheet>
   );

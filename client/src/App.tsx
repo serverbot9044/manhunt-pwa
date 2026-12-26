@@ -85,15 +85,14 @@ export function App() {
     return p ? p.toUpperCase().slice(0, 4) : '';
   }, []);
 
-  // Push notification status detection
+  // Push notification status detection (check iOS non-standalone FIRST since Notification is undefined in regular Safari tabs!)
   const [pushStatus, setPushStatus] = useState<'unsupported' | 'ios_needs_install' | 'default' | 'granted' | 'denied'>(() => {
-    if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator)) {
-      return 'unsupported';
-    }
+    if (typeof window === 'undefined') return 'unsupported';
     const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '');
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches || Boolean((navigator as any).standalone);
     if (isIOS && !isStandalone) return 'ios_needs_install';
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) return 'unsupported';
     return Notification.permission as 'default' | 'granted' | 'denied';
   });
 
