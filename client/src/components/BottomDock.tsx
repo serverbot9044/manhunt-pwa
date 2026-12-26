@@ -121,15 +121,16 @@ export function BottomDock({
   return (
     <div className="fixed bottom-0 inset-x-0 z-30 safe-bottom px-3 pointer-events-none">
       <div className="pointer-events-auto mx-auto max-w-md glass-pill rounded-[28px] p-2 flex items-center justify-between gap-2">
-        {/* Abilities */}
+        {/* Abilities / Powers */}
         <button
           type="button"
           onClick={onOpenAbilities}
           className="relative min-w-[54px] h-[54px] rounded-2xl bg-violet-500/15 border border-violet-500/30 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform hud-no-select"
         >
           <Sparkles className="w-5 h-5 text-violet-400" />
-          <span className="text-[10px] font-bold text-violet-200 tabular-nums">
-            {snapshot.selfPoints}
+          <span className="text-[9px] font-extrabold text-violet-200">Powers</span>
+          <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-[18px] px-1 rounded-full bg-violet-500 text-[9px] font-black text-white flex items-center justify-center tabular-nums shadow">
+            {snapshot.selfPoints}p
           </span>
         </button>
 
@@ -186,9 +187,9 @@ export function BottomDock({
           <button
             type="button"
             onClick={onToggleChannel}
-            className="mt-1 text-[9px] font-extrabold uppercase tracking-widest text-slate-400 active:text-white"
+            className="mt-1 text-[9px] font-extrabold uppercase tracking-wider text-slate-300 active:text-white"
           >
-            CH: {walkieChannel === 'global' ? 'Global' : snapshot.selfTeam}
+            {walkieChannel === 'global' ? 'ALL RADIO' : 'TEAM RADIO'}
           </button>
         </div>
 

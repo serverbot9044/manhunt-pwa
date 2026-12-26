@@ -510,11 +510,21 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, Props>(function MapCa
           : '#3B82F6';
         const headingDeg = loc.heading;
         const speedKmh = loc.speed ? (loc.speed * 3.6).toFixed(1) : null;
+        const batColor =
+          loc.battery !== null && loc.battery !== undefined
+            ? loc.battery <= 20
+              ? '#FF3B5C'
+              : loc.battery <= 50
+              ? '#F59E0B'
+              : '#10B981'
+            : '#94a3b8';
+        const batFillW =
+          loc.battery !== null && loc.battery !== undefined
+            ? Math.max(1.5, Math.round((Math.min(100, Math.max(0, loc.battery)) / 100) * 8))
+            : 0;
         const batteryHtml =
           loc.battery !== null && loc.battery !== undefined
-            ? `<span style="position:absolute;top:-6px;right:-10px;background:#0B0D11;border:1px solid rgba(255,255,255,0.2);color:${
-                loc.battery <= 20 ? '#FF3B5C' : '#94a3b8'
-              };font-size:8px;font-weight:700;padding:0 3px;border-radius:4px;line-height:1.3;">${loc.battery}%</span>`
+            ? `<span title="Phone Battery" style="position:absolute;top:-9px;right:-20px;background:rgba(11,13,17,0.95);border:1px solid ${batColor}66;color:${batColor};font-size:8px;font-weight:800;padding:1px 4px;border-radius:5px;line-height:1.1;display:inline-flex;align-items:center;gap:2px;box-shadow:0 2px 8px rgba(0,0,0,0.6);"><svg width="11" height="7" viewBox="0 0 13 8" fill="none" style="flex-shrink:0;"><rect x="0.6" y="0.6" width="10" height="6.8" rx="1.4" stroke="${batColor}" stroke-width="1.1"/><rect x="1.8" y="1.8" width="${batFillW}" height="4.4" rx="0.6" fill="${batColor}"/><rect x="11.2" y="2.4" width="1.3" height="3.2" rx="0.5" fill="${batColor}"/></svg>${loc.battery}%</span>`
             : '';
         const arrowHtml =
           headingDeg !== null && headingDeg !== undefined
@@ -558,7 +568,7 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, Props>(function MapCa
           </div>
           <div style="margin-top:3px;padding:1px 6px;border-radius:9999px;background:rgba(11,13,17,0.88);border:1px solid rgba(255,255,255,0.12);font-size:10px;font-weight:700;color:#fff;white-space:nowrap;display:flex;align-items:center;gap:4px;">
             <span>${p.isSelf ? 'You' : p.nickname}</span>
-            ${speedKmh && Number(speedKmh) >= 1.5 ? `<span style="color:${teamColor};font-weight:600;">${speedKmh}</span>` : ''}
+            ${speedKmh && Number(speedKmh) >= 1.5 ? `<span style="color:${teamColor};font-weight:600;">${speedKmh} km/h</span>` : ''}
           </div>
         `;
         mk.setLngLat([loc.lng, loc.lat]);

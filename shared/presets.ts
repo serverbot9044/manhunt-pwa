@@ -5,7 +5,7 @@ export const DEFAULT_RULES: GameRules = {
   houseRules: 'Stay on public sidewalks and inside the play zone. Physical safety first — tap to tag.',
   headStartSeconds: 180,
   durationSeconds: 3600,
-  pingIntervalSeconds: 180,
+  pingIntervalSeconds: 60,
   relativeLocationMode: false,
   relativeRadiusM: 120,
   allowPauseSharing: false,
@@ -46,7 +46,7 @@ export const GAME_PRESETS: GamePreset[] = [
       mode: 'classic',
       headStartSeconds: 180,
       durationSeconds: 3600,
-      pingIntervalSeconds: 180,
+      pingIntervalSeconds: 60,
     },
   },
   {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, Clock, Radio, Radar, Users, Wifi, WifiOff } from 'lucide-react';
-import { formatClock } from '@shared/geo';
+import { formatClock, formatDistance } from '@shared/geo';
 import type { RoomStateSnapshot } from '@shared/types';
 
 interface Props {
@@ -19,27 +19,43 @@ export function TopHUD({ snapshot, connected, gpsHealth, onOpenPlayers, onOpenLo
   const pingRemSec = snapshot.nextPingAt ? Math.max(0, (snapshot.nextPingAt - now) / 1000) : 0;
 
   const isHeadStart = snapshot.phase === 'headstart';
-  const showProximity = snapshot.phase === 'active' && snapshot.proximityBand !== 'none';
+  const showDistance = snapshot.phase === 'active' && snapshot.nearestOpponentM !== null;
+  const opponentLabel =
+    snapshot.selfTeam === 'hider'
+      ? 'Hunter'
+      : snapshot.selfTeam === 'seeker'
+      ? 'Hider'
+      : 'Opponent';
+  const distText =
+    snapshot.nearestOpponentM !== null ? formatDistance(snapshot.nearestOpponentM) : '';
   const proximityCopy =
     snapshot.proximityBand === 'close'
-      ? 'RIGHT NEXT TO YOU (< 10m)'
+      ? `${opponentLabel.toUpperCase()} RIGHT NEXT TO YOU • ${distText}`
       : snapshot.proximityBand === 'mid'
-      ? 'OPPONENT VERY CLOSE (< 30m)'
-      : `OPPONENT NEARBY (${snapshot.nearestOpponentM ?? '< 100'}m)`;
+      ? `${opponentLabel.toUpperCase()} VERY CLOSE • ${distText}`
+      : snapshot.proximityBand === 'far'
+      ? `${opponentLabel} nearby • ${distText}`
+      : `${opponentLabel}: ${distText}`;
   const proxBg =
     snapshot.proximityBand === 'close'
-      ? 'bg-[#FF3B5C]/95 border-white/30'
+      ? 'bg-[#FF3B5C]/95 border-white/30 text-white'
       : snapshot.proximityBand === 'mid'
-      ? 'bg-orange-500/95 border-orange-200/30'
-      : 'bg-amber-500/90 border-amber-200/25';
+      ? 'bg-orange-500/95 border-orange-200/30 text-white'
+      : snapshot.proximityBand === 'far'
+      ? 'bg-amber-500/90 border-amber-200/25 text-white'
+      : 'glass-pill border-white/15 text-slate-100';
 
   const latestAlert = snapshot.alerts[snapshot.alerts.length - 1];
-  const showAlert = latestAlert && now - latestAlert.createdAt < 4500 && !showProximity && snapshot.selfOutOfBoundsSeconds === 0;
+  const showAlert =
+    latestAlert &&
+    now - latestAlert.createdAt < 4500 &&
+    snapshot.proximityBand === 'none' &&
+    snapshot.selfOutOfBoundsSeconds === 0;
 
   return (
     <div className="fixed top-0 inset-x-0 z-30 pointer-events-none safe-top px-3 flex flex-col items-center gap-2">
       {/* Main Compact Top Pill */}
-      <div className="pointer-events-auto glass-pill rounded-full px-3.5 py-2 flex items-center gap-3 max-w-full">
+      <div className="pointer-events-auto glass-pill rounded-full px-3.5 py-2 flex items-center gap-2.5 max-w-full">
         <button
           type="button"
           onClick={onOpenLobby}
@@ -68,20 +84,26 @@ export function TopHUD({ snapshot, connected, gpsHealth, onOpenPlayers, onOpenLo
         ) : snapshot.phase === 'ended' ? (
           <span className="text-xs font-bold text-emerald-400">Finished</span>
         ) : (
-          <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-1 tabular-nums text-xs font-bold text-white">
-              <Clock className="w-3.5 h-3.5 text-slate-400" />
-              <span>{isHeadStart ? formatClock(headRemSec) : formatClock(roundRemSec)}</span>
-            </div>
+          <div className="flex items-center gap-2">
             {isHeadStart ? (
-              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">
-                Head Start
+              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 tabular-nums whitespace-nowrap">
+                {snapshot.selfTeam === 'hider' ? 'HIDE' : 'WAIT'} {formatClock(headRemSec)}
               </span>
             ) : (
-              <div className="flex items-center gap-1 tabular-nums text-[11px] font-bold text-emerald-400">
-                <Radar className="w-3.5 h-3.5" />
-                <span>{formatClock(pingRemSec)}</span>
-              </div>
+              <>
+                <div className="flex items-center gap-1 tabular-nums text-[11px] font-bold text-white whitespace-nowrap">
+                  <Clock className="w-3 h-3 text-slate-400" />
+                  <span>{formatClock(roundRemSec)}</span>
+                </div>
+                <div
+                  className={`flex items-center gap-1 tabular-nums text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 whitespace-nowrap ${
+                    pingRemSec <= 5 ? 'animate-pulse bg-emerald-500/30' : ''
+                  }`}
+                >
+                  <Radar className="w-3 h-3" />
+                  <span>PING IN {formatClock(pingRemSec)}</span>
+                </div>
+              </>
             )}
           </div>
         )}
@@ -158,16 +180,24 @@ export function TopHUD({ snapshot, connected, gpsHealth, onOpenPlayers, onOpenLo
         </div>
       )}
 
-      {/* Proximity Alert Banner */}
+      {/* Always-on Hunter / Opponent Distance & Proximity Banner */}
       <AnimatePresence>
-        {showProximity && snapshot.selfOutOfBoundsSeconds === 0 && (
+        {showDistance && snapshot.selfOutOfBoundsSeconds === 0 && (
           <motion.div
-            initial={{ y: -16, opacity: 0, scale: 0.95 }}
+            initial={{ y: -12, opacity: 0, scale: 0.96 }}
             animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: -16, opacity: 0, scale: 0.95 }}
-            className={`${proxBg} border text-white rounded-full px-4 py-2 text-xs font-extrabold tracking-wide shadow-xl flex items-center gap-2 tabular-nums`}
+            exit={{ y: -12, opacity: 0, scale: 0.96 }}
+            className={`${proxBg} border rounded-full px-3.5 py-1.5 text-[11px] font-extrabold tracking-wide shadow-xl flex items-center gap-2 tabular-nums`}
           >
-            <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+            <span
+              className={`w-2 h-2 rounded-full ${
+                snapshot.proximityBand !== 'none'
+                  ? 'bg-white animate-ping'
+                  : snapshot.selfTeam === 'hider'
+                  ? 'bg-[#FF3B5C]'
+                  : 'bg-emerald-400'
+              }`}
+            />
             <span>{proximityCopy}</span>
           </motion.div>
         )}

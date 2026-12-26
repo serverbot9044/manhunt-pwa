@@ -115,6 +115,55 @@ export function LobbySheet({
           )}
         </div>
 
+        {/* Plain-English Rules Summary + 1-Tap Ping Interval */}
+        <div className="rounded-2xl bg-white/[0.04] border border-white/10 p-3 flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-bold text-white">
+              Pings every{' '}
+              <span className="text-emerald-400 tabular-nums">
+                {snapshot.rules.pingIntervalSeconds < 60
+                  ? `${snapshot.rules.pingIntervalSeconds}s`
+                  : `${Math.round(snapshot.rules.pingIntervalSeconds / 60)}m`}
+              </span>
+            </span>
+            <span className="text-[11px] text-slate-400 tabular-nums">
+              Head start {snapshot.rules.headStartSeconds < 60 ? `${snapshot.rules.headStartSeconds}s` : `${Math.round(snapshot.rules.headStartSeconds / 60)}m`}
+            </span>
+          </div>
+          {isAdmin && (
+            <div className="grid grid-cols-5 gap-1.5">
+              {([
+                [30, '30s'],
+                [60, '1m'],
+                [120, '2m'],
+                [180, '3m'],
+                [300, '5m'],
+              ] as const).map(([sec, label]) => {
+                const active = snapshot.rules.pingIntervalSeconds === sec;
+                return (
+                  <button
+                    key={sec}
+                    type="button"
+                    onClick={() =>
+                      onAdminAction({
+                        action: 'update_rules',
+                        rules: { pingIntervalSeconds: sec },
+                      })
+                    }
+                    className={`h-8 rounded-xl text-[11px] font-extrabold tabular-nums transition-all ${
+                      active
+                        ? 'bg-emerald-500 text-[#0B0D11]'
+                        : 'bg-black/40 border border-white/10 text-slate-300'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         {/* House Rules */}
         {snapshot.rules.houseRules && (
           <div className="rounded-xl bg-white/[0.03] border border-white/[0.08] p-3 text-xs text-slate-300">

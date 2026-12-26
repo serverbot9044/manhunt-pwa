@@ -91,6 +91,43 @@ export function CreateGameSheet({ open, onClose, onCreate }: Props) {
           })}
         </div>
 
+        {/* 1-Tap Ping Frequency Selector */}
+        <div className="rounded-2xl bg-black/35 border border-white/10 p-3 flex flex-col gap-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-bold text-white">Location Pings Every</span>
+            <span className="font-extrabold text-emerald-400 tabular-nums">
+              {rules.pingIntervalSeconds < 60
+                ? `${rules.pingIntervalSeconds}s`
+                : `${Math.round(rules.pingIntervalSeconds / 60)} min`}
+            </span>
+          </div>
+          <div className="grid grid-cols-5 gap-1.5">
+            {([
+              [30, '30s'],
+              [60, '1m'],
+              [120, '2m'],
+              [180, '3m'],
+              [300, '5m'],
+            ] as const).map(([sec, label]) => {
+              const active = rules.pingIntervalSeconds === sec;
+              return (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => setRules((r) => ({ ...r, pingIntervalSeconds: sec }))}
+                  className={`h-9 rounded-xl text-xs font-extrabold tabular-nums transition-all ${
+                    active
+                      ? 'bg-emerald-500 text-[#0B0D11]'
+                      : 'bg-white/[0.06] border border-white/10 text-slate-200'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Collapsible Customize Rules Drawer */}
         <button
           type="button"
