@@ -1288,6 +1288,15 @@ setInterval(async () => {
   }
 }, 1000);
 
+// 25-second WebSocket heartbeat to keep connections alive behind Render / Cloud Run proxies
+setInterval(() => {
+  for (const conn of connections) {
+    if (conn.ws.readyState === WebSocket.OPEN) {
+      conn.ws.ping();
+    }
+  }
+}, 25000);
+
 server.listen(PORT, () => {
   console.log(`[manhunt] Server listening on http://localhost:${PORT} (store: ${store.mode})`);
 });

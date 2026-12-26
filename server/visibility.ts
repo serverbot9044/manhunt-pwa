@@ -65,7 +65,7 @@ function shouldRevealLastHiders(room: Room, now: number): boolean {
 }
 
 function sanitizeMessage(msg: ChatMessage, viewer: Player): ChatMessage | null {
-  if (msg.channel === 'team' && msg.team !== viewer.team && viewer.role === 'player') {
+  if (msg.channel === 'team' && msg.team !== viewer.team && viewer.team !== 'spectator') {
     return null;
   }
   if (msg.channel === 'dm' && msg.recipientId !== viewer.id && msg.senderId !== viewer.id) {
