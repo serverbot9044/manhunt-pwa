@@ -354,7 +354,7 @@ export function App() {
           {/* Compact Top-Left Settings & Recap buttons */}
           <div
             className="fixed left-3 z-20 flex flex-col gap-2"
-            style={{ top: 'calc(env(safe-area-inset-top, 0px) + 78px)' }}
+            style={{ top: 'calc(env(safe-area-inset-top, 0px) + 86px)' }}
           >
             <button
               type="button"

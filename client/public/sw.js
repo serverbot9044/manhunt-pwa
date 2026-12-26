@@ -1,5 +1,5 @@
 /* Manhunt PWA Service Worker — App Shell Cache + Web Push + Deep Linking */
-const CACHE_NAME = 'manhunt-shell-v1';
+const CACHE_NAME = 'manhunt-shell-v2';
 const APP_SHELL = ['/', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -25,10 +25,15 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/ws')) return;
 
+  const fetchTarget =
+    req.mode === 'navigate' || url.pathname === '/'
+      ? new Request(req, { cache: 'no-store' })
+      : req;
+
   event.respondWith(
-    fetch(req)
+    fetch(fetchTarget)
       .then((res) => {
-        if (res.ok && (url.pathname === '/' || url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/'))) {
+        if (res.ok && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/'))) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
         }

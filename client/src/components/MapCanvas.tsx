@@ -262,12 +262,39 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, Props>(function MapCa
       updateOverlaysRef.current();
     });
 
+    map.on('load', () => {
+      map.resize();
+    });
+
     map.on('click', (e) => {
       onMapTapRef.current?.({ lat: e.lngLat.lat, lng: e.lngLat.lng });
     });
 
+    const forceResize = () => {
+      map.resize();
+      window.setTimeout(() => map.resize(), 250);
+    };
+    const ro = new ResizeObserver(() => map.resize());
+    ro.observe(containerRef.current);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') forceResize();
+    };
+    window.addEventListener('resize', forceResize);
+    window.addEventListener('orientationchange', forceResize);
+    window.addEventListener('pageshow', forceResize);
+    window.addEventListener('focus', forceResize);
+    document.addEventListener('visibilitychange', onVis);
+    const initTimer = window.setTimeout(() => map.resize(), 300);
+
     mapRef.current = map;
     return () => {
+      window.clearTimeout(initTimer);
+      ro.disconnect();
+      window.removeEventListener('resize', forceResize);
+      window.removeEventListener('orientationchange', forceResize);
+      window.removeEventListener('pageshow', forceResize);
+      window.removeEventListener('focus', forceResize);
+      document.removeEventListener('visibilitychange', onVis);
       markersRef.current.forEach((mk) => mk.remove());
       markersRef.current.clear();
       dropMarkersRef.current.forEach((mk) => mk.remove());
@@ -623,7 +650,7 @@ export const MapCanvas = React.forwardRef<MapCanvasHandle, Props>(function MapCa
   }, [snapshot, selfLocation, replayPoints]);
 
   return (
-    <div className="absolute inset-0 w-full h-full">
+    <div className="fixed inset-0 w-full h-full">
       <div
         ref={containerRef}
         className={`w-full h-full ${pickMode ? 'cursor-crosshair' : ''}`}
