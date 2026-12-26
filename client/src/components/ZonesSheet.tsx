@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, MapPin, Trash2 } from 'lucide-react';
+import { Check, Lock, MapPin, Trash2 } from 'lucide-react';
 import type { LatLng, RoomStateSnapshot, Zone, ZoneType } from '@shared/types';
 import { createGroup } from '../lib/api';
 import { BottomSheet } from './BottomSheet';
@@ -102,7 +102,7 @@ export function ZonesSheet({
       subtitle="Draw Circles or Polygons directly on the map"
     >
       <div className="flex flex-col gap-3 pb-4">
-        {(isAdmin || canPersonal) && (
+        {(isAdmin || canPersonal) ? (
           <div className="rounded-2xl bg-black/40 border border-white/10 p-3 flex flex-col gap-2.5">
             <div className="grid grid-cols-2 gap-2">
               <input
@@ -209,12 +209,17 @@ export function ZonesSheet({
               <button
                 type="button"
                 onClick={saveDraftZone}
-                className="h-10 rounded-xl bg-emerald-500 text-[#0B0D11] text-xs font-black flex items-center justify-center gap-1.5"
+                className="cursor-pointer h-10 rounded-xl bg-emerald-500 text-[#0B0D11] text-xs font-black flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition-all"
               >
                 <Check className="w-4 h-4" />
                 Save Zone
               </button>
             )}
+          </div>
+        ) : (
+          <div className="pointer-events-none select-none rounded-2xl bg-white/[0.03] border border-white/[0.08] p-3 flex items-center gap-2 text-xs font-semibold text-slate-400">
+            <Lock className="w-4 h-4 shrink-0" />
+            <span>Host controls map zones (read-only view).</span>
           </div>
         )}
 
@@ -269,8 +274,13 @@ export function ZonesSheet({
               />
               <button
                 type="button"
+                disabled={!groupName.trim()}
                 onClick={() => void handleSavePreset()}
-                className="h-9 px-3 rounded-xl bg-violet-500/25 border border-violet-500/40 text-xs font-bold text-violet-200"
+                className={`h-9 px-3.5 rounded-xl text-xs font-extrabold border transition-all ${
+                  groupName.trim()
+                    ? 'cursor-pointer bg-violet-500/30 border-violet-400/60 text-violet-100 active:scale-95'
+                    : 'cursor-not-allowed bg-white/[0.05] border-white/10 text-slate-500'
+                }`}
               >
                 Save
               </button>

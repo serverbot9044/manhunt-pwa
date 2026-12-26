@@ -22,7 +22,7 @@ export function RightRail({
   onOpenZones,
 }: Props) {
   const btn =
-    'w-12 h-13 rounded-2xl glass-pill flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform hud-no-select';
+    'cursor-pointer w-12 h-13 rounded-2xl glass-pill border-white/25 hover:bg-white/15 shadow-lg flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-all hud-no-select';
 
   return (
     <div className="fixed right-3 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2">

@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { MessageSquare, Mic, ShieldAlert, Sparkles, Tag } from 'lucide-react';
+import { ArrowLeftRight, Lock, MessageSquare, Mic, ShieldAlert, Sparkles, Tag } from 'lucide-react';
 import type { RoomStateSnapshot } from '@shared/types';
 import { audioEngine } from '../lib/audio';
 
@@ -125,11 +125,11 @@ export function BottomDock({
         <button
           type="button"
           onClick={onOpenAbilities}
-          className="relative min-w-[54px] h-[54px] rounded-2xl bg-violet-500/15 border border-violet-500/30 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform hud-no-select"
+          className="relative cursor-pointer min-w-[56px] h-[54px] rounded-2xl bg-violet-500/20 hover:bg-violet-500/30 border border-violet-400/50 shadow-md shadow-violet-950/50 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-all hud-no-select"
         >
-          <Sparkles className="w-5 h-5 text-violet-400" />
-          <span className="text-[9px] font-extrabold text-violet-200">Powers</span>
-          <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-[18px] px-1 rounded-full bg-violet-500 text-[9px] font-black text-white flex items-center justify-center tabular-nums shadow">
+          <Sparkles className="w-5 h-5 text-violet-300" />
+          <span className="text-[9px] font-extrabold text-violet-100">Powers</span>
+          <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-[18px] px-1 rounded-full bg-violet-500 border border-[#0B0D11] text-[9px] font-black text-white flex items-center justify-center tabular-nums shadow">
             {snapshot.selfPoints}p
           </span>
         </button>
@@ -138,12 +138,12 @@ export function BottomDock({
         <button
           type="button"
           onClick={onOpenComms}
-          className="relative min-w-[54px] h-[54px] rounded-2xl bg-white/[0.06] border border-white/10 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform hud-no-select"
+          className="relative cursor-pointer min-w-[56px] h-[54px] rounded-2xl bg-white/10 hover:bg-white/15 border border-white/25 shadow-md flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-all hud-no-select"
         >
           <MessageSquare className="w-5 h-5 text-sky-300" />
-          <span className="text-[10px] font-bold text-slate-300">Comms</span>
+          <span className="text-[9px] font-extrabold text-slate-100">Comms</span>
           {unreadChat > 0 && (
-            <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF3B5C] text-[10px] font-extrabold text-white flex items-center justify-center">
+            <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FF3B5C] border border-[#0B0D11] text-[10px] font-extrabold text-white flex items-center justify-center">
               {unreadChat > 9 ? '9+' : unreadChat}
             </span>
           )}
@@ -158,10 +158,10 @@ export function BottomDock({
             onPointerCancel={stopTalk}
             onPointerLeave={stopTalk}
             onContextMenu={(e) => e.preventDefault()}
-            className={`relative w-full h-[58px] rounded-[20px] flex items-center justify-center gap-2 font-extrabold text-sm tracking-tight transition-all hud-no-select ${
+            className={`relative cursor-pointer w-full h-[54px] rounded-[20px] flex items-center justify-center gap-2 font-extrabold text-sm tracking-tight transition-all hud-no-select shadow-lg ${
               recording
-                ? 'bg-emerald-500 text-black scale-[0.97] shadow-[0_0_28px_rgba(16,185,129,0.65)]'
-                : 'bg-white text-[#0B0D11] active:scale-[0.97]'
+                ? 'bg-emerald-500 text-black scale-[0.96] shadow-[0_0_28px_rgba(16,185,129,0.65)] border border-emerald-200'
+                : 'bg-white text-[#0B0D11] active:scale-[0.96] border border-white/60'
             }`}
           >
             {recording ? (
@@ -184,27 +184,36 @@ export function BottomDock({
               </>
             )}
           </button>
-          <button
-            type="button"
-            onClick={onToggleChannel}
-            className="mt-1 text-[9px] font-extrabold uppercase tracking-wider text-slate-300 active:text-white"
-          >
-            {walkieChannel === 'global' ? 'ALL RADIO' : 'TEAM RADIO'}
-          </button>
+          {snapshot.rules.globalWalkieEnabled ? (
+            <button
+              type="button"
+              onClick={onToggleChannel}
+              title="Tap to switch between Team Radio and All Radio"
+              className="mt-1 cursor-pointer inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/12 hover:bg-white/20 border border-white/25 text-[9px] font-extrabold uppercase tracking-wider text-white active:scale-95 transition-all"
+            >
+              <ArrowLeftRight className="w-2.5 h-2.5 text-emerald-300" />
+              <span>{walkieChannel === 'global' ? 'ALL RADIO' : 'TEAM RADIO'}</span>
+            </button>
+          ) : (
+            <span className="mt-1 pointer-events-none select-none inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-slate-400">
+              <Lock className="w-2.5 h-2.5" />
+              <span>Team Radio Only</span>
+            </span>
+          )}
         </div>
 
         {/* Tag / Caught */}
         <button
           type="button"
           onClick={onOpenCapture}
-          className={`relative min-w-[54px] h-[54px] rounded-2xl flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-transform hud-no-select border ${
+          className={`relative cursor-pointer min-w-[56px] h-[54px] rounded-2xl flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-all hud-no-select shadow-md border ${
             pendingTagCount > 0
               ? 'bg-amber-500 border-amber-200 text-black animate-pulse'
-              : 'bg-[#FF3B5C]/20 border-[#FF3B5C]/45 text-[#FF3B5C]'
+              : 'bg-[#FF3B5C]/25 hover:bg-[#FF3B5C]/35 border-[#FF3B5C]/60 text-[#FF5C77]'
           }`}
         >
           {isCounterCapable ? <ShieldAlert className="w-5 h-5" /> : <Tag className="w-5 h-5" />}
-          <span className="text-[10px] font-extrabold">{pendingTagCount > 0 ? 'Confirm' : tagLabel}</span>
+          <span className="text-[9px] font-extrabold">{pendingTagCount > 0 ? 'Confirm' : tagLabel}</span>
         </button>
       </div>
     </div>

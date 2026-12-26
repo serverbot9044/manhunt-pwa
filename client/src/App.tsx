@@ -353,23 +353,25 @@ export function App() {
           />
 
           {/* Compact Top-Left Settings & Recap buttons */}
-          <div className="fixed left-3 top-[62px] z-20 flex flex-col gap-2">
+          <div className="fixed left-3 top-[64px] z-20 flex flex-col gap-2">
             <button
               type="button"
               onClick={() => setActiveSheet('settings')}
-              aria-label="Settings"
-              className="w-10 h-10 rounded-xl glass-pill flex items-center justify-center text-slate-200 active:scale-95"
+              aria-label="Menu & Settings"
+              className="cursor-pointer w-11 h-12 rounded-2xl glass-pill border-white/25 hover:bg-white/15 shadow-lg flex flex-col items-center justify-center gap-0.5 text-slate-100 active:scale-95 transition-all"
             >
               <Settings className="w-4 h-4" />
+              <span className="text-[8px] font-extrabold uppercase text-slate-300">Menu</span>
             </button>
             {snapshot.phase === 'ended' && (
               <button
                 type="button"
                 onClick={() => setActiveSheet('recap')}
                 aria-label="Recap"
-                className="w-10 h-10 rounded-xl glass-pill border-amber-400/50 flex items-center justify-center text-amber-300 active:scale-95"
+                className="cursor-pointer w-11 h-12 rounded-2xl glass-pill border-amber-400/60 shadow-lg flex flex-col items-center justify-center gap-0.5 text-amber-300 active:scale-95 transition-all"
               >
                 <Trophy className="w-4 h-4" />
+                <span className="text-[8px] font-extrabold uppercase">Recap</span>
               </button>
             )}
           </div>

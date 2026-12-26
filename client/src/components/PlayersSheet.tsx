@@ -139,10 +139,11 @@ export function PlayersSheet({
                         onFocusPlayer(p);
                         onClose();
                       }}
-                      className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center text-white"
+                      className="cursor-pointer h-8 px-2.5 rounded-xl bg-white/12 hover:bg-white/20 border border-white/25 flex items-center justify-center gap-1 text-[11px] font-bold text-white active:scale-95 transition-all"
                       aria-label="Center on player"
                     >
-                      <Crosshair className="w-4 h-4" />
+                      <Crosshair className="w-3.5 h-3.5" />
+                      <span>Map</span>
                     </button>
                   )}
                   {!p.isSelf && snapshot.phase === 'active' && (
@@ -152,10 +153,11 @@ export function PlayersSheet({
                         onTagPlayer(p);
                         onClose();
                       }}
-                      className="w-8 h-8 rounded-xl bg-[#FF3B5C]/25 border border-[#FF3B5C]/40 flex items-center justify-center text-[#FF3B5C]"
+                      className="cursor-pointer h-8 px-2.5 rounded-xl bg-[#FF3B5C] text-white flex items-center justify-center gap-1 text-[11px] font-black shadow-sm active:scale-95 transition-all"
                       aria-label="Tag player"
                     >
-                      <Tag className="w-4 h-4" />
+                      <Tag className="w-3.5 h-3.5" />
+                      <span>Tag</span>
                     </button>
                   )}
                 </div>

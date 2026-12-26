@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AlertTriangle, Clock, Radio, Radar, Users, Wifi, WifiOff } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Clock, Radio, Radar, Users, Wifi, WifiOff } from 'lucide-react';
 import { formatClock, formatDistance } from '@shared/geo';
 import type { RoomStateSnapshot } from '@shared/types';
 
@@ -55,14 +55,15 @@ export function TopHUD({ snapshot, connected, gpsHealth, onOpenPlayers, onOpenLo
   return (
     <div className="fixed top-0 inset-x-0 z-30 pointer-events-none safe-top px-3 flex flex-col items-center gap-2">
       {/* Main Compact Top Pill */}
-      <div className="pointer-events-auto glass-pill rounded-full px-3.5 py-2 flex items-center gap-2.5 max-w-full">
+      <div className="pointer-events-auto glass-pill rounded-full px-2 py-1.5 flex items-center gap-2 max-w-full">
         <button
           type="button"
           onClick={onOpenLobby}
-          className="flex items-center gap-1.5 text-left"
+          title="Open Lobby & Room Details"
+          className="cursor-pointer flex items-center gap-1.5 bg-white/12 hover:bg-white/20 border border-white/25 rounded-full px-2.5 py-1 shadow-sm active:scale-95 transition-all"
         >
           <span
-            className={`w-2.5 h-2.5 rounded-full ${
+            className={`w-2 h-2 rounded-full ${
               snapshot.selfTeam === 'seeker'
                 ? 'bg-[#FF3B5C]'
                 : snapshot.selfTeam === 'hider'
@@ -72,54 +73,58 @@ export function TopHUD({ snapshot, connected, gpsHealth, onOpenPlayers, onOpenLo
                 : 'bg-blue-500'
             }`}
           />
-          <span className="text-[11px] font-extrabold tracking-widest uppercase text-white/95">
+          <span className="text-[11px] font-extrabold tracking-widest uppercase text-white">
             {snapshot.code}
           </span>
+          <ChevronDown className="w-3 h-3 text-white/70" />
         </button>
 
-        <div className="w-px h-4 bg-white/15" />
-
         {snapshot.phase === 'lobby' ? (
-          <span className="text-xs font-semibold text-amber-300">Lobby</span>
+          <span className="pointer-events-none select-none text-[11px] font-semibold text-amber-300 px-1">
+            Lobby
+          </span>
         ) : snapshot.phase === 'ended' ? (
-          <span className="text-xs font-bold text-emerald-400">Finished</span>
+          <span className="pointer-events-none select-none text-[11px] font-bold text-emerald-400 px-1">
+            Finished
+          </span>
         ) : (
-          <div className="flex items-center gap-2">
+          <div className="pointer-events-none select-none flex items-center gap-1.5">
             {isHeadStart ? (
-              <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 tabular-nums whitespace-nowrap">
+              <span className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 tabular-nums whitespace-nowrap px-1">
                 {snapshot.selfTeam === 'hider' ? 'HIDE' : 'WAIT'} {formatClock(headRemSec)}
               </span>
             ) : (
               <>
-                <div className="flex items-center gap-1 tabular-nums text-[11px] font-bold text-white whitespace-nowrap">
-                  <Clock className="w-3 h-3 text-slate-400" />
+                <div className="flex items-center gap-1 tabular-nums text-[11px] font-semibold text-slate-300 whitespace-nowrap">
+                  <Clock className="w-3 h-3 text-slate-500" />
                   <span>{formatClock(roundRemSec)}</span>
                 </div>
+                <span className="text-white/20">•</span>
                 <div
-                  className={`flex items-center gap-1 tabular-nums text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 whitespace-nowrap ${
-                    pingRemSec <= 5 ? 'animate-pulse bg-emerald-500/30' : ''
+                  className={`flex items-center gap-1 tabular-nums text-[10px] font-extrabold uppercase text-emerald-300 whitespace-nowrap ${
+                    pingRemSec <= 5 ? 'animate-pulse text-emerald-200' : ''
                   }`}
                 >
                   <Radar className="w-3 h-3" />
-                  <span>PING IN {formatClock(pingRemSec)}</span>
+                  <span>PING {formatClock(pingRemSec)}</span>
                 </div>
               </>
             )}
           </div>
         )}
 
-        <div className="w-px h-4 bg-white/15" />
-
         <button
           type="button"
           onClick={onOpenPlayers}
-          className="flex items-center gap-1 text-xs font-bold text-slate-200"
+          title="Open Players List"
+          className="cursor-pointer flex items-center gap-1 bg-white/12 hover:bg-white/20 border border-white/25 rounded-full px-2.5 py-1 text-xs font-bold text-white shadow-sm active:scale-95 transition-all"
         >
-          <Users className="w-3.5 h-3.5 text-slate-400" />
+          <Users className="w-3.5 h-3.5 text-slate-200" />
           <span className="tabular-nums">{snapshot.players.length}</span>
+          <ChevronDown className="w-3 h-3 text-white/70" />
         </button>
 
-        <div className="flex items-center">
+        <div className="pointer-events-none select-none flex items-center pr-1" title={connected ? 'Connected' : 'Reconnecting'}>
           {connected ? (
             <Wifi
               className={`w-3.5 h-3.5 ${

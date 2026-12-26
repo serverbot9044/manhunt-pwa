@@ -90,14 +90,21 @@ export function SettingsSheet({
               </div>
             </div>
           </div>
-          {pushStatus === 'default' && (
+          {pushStatus === 'default' ? (
             <button
               type="button"
               onClick={onEnablePush}
-              className="h-9 px-3 rounded-xl bg-amber-500 text-black text-xs font-extrabold"
+              className="cursor-pointer h-9 px-3.5 rounded-xl bg-amber-500 text-black text-xs font-black shadow-sm active:scale-95 transition-all shrink-0"
             >
               Enable Alerts
             </button>
+          ) : (
+            <span className="pointer-events-none select-none px-2.5 py-1 rounded-full bg-white/[0.06] text-[10px] font-bold text-slate-300 shrink-0">
+              {pushStatus === 'granted' && '✓ Active'}
+              {pushStatus === 'ios_needs_install' && 'Home Screen'}
+              {pushStatus === 'denied' && 'Blocked'}
+              {pushStatus === 'unsupported' && 'Unavailable'}
+            </span>
           )}
         </div>
 
@@ -106,14 +113,18 @@ export function SettingsSheet({
           <button
             type="button"
             onClick={() => onTogglePauseSharing(!selfP?.pausedSharing)}
-            className="w-full h-12 rounded-2xl bg-white/[0.06] border border-white/10 px-4 flex items-center justify-between text-xs font-bold text-white"
+            className="cursor-pointer w-full h-13 rounded-2xl bg-white/[0.08] hover:bg-white/[0.12] border border-white/20 px-4 flex items-center justify-between text-xs font-extrabold text-white active:scale-[0.98] transition-all"
           >
             <span className="flex items-center gap-2">
               <PauseCircle className="w-4 h-4 text-amber-400" />
-              {selfP?.pausedSharing ? 'Resume GPS Sharing' : 'Pause GPS Sharing'}
+              {selfP?.pausedSharing ? 'Paused — Tap to Resume GPS' : 'Pause GPS Sharing'}
             </span>
-            <span className={selfP?.pausedSharing ? 'text-amber-400' : 'text-emerald-400'}>
-              {selfP?.pausedSharing ? 'PAUSED' : 'LIVE'}
+            <span
+              className={`w-11 h-6 rounded-full p-0.5 flex items-center transition-colors ${
+                selfP?.pausedSharing ? 'bg-amber-500 justify-start' : 'bg-emerald-500 justify-end'
+              }`}
+            >
+              <span className="w-5 h-5 rounded-full bg-white shadow" />
             </span>
           </button>
         )}
