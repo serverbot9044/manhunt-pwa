@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.vapid-keys.json
+.env
+.env.local
+.DS_Store
+*.log

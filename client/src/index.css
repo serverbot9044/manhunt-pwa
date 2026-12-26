@@ -1,0 +1,130 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@layer base {
+  :root {
+    --mh-bg: #0b0d11;
+    --mh-surface: #14171f;
+    --mh-surface-2: #1c202b;
+    --mh-border: rgba(255, 255, 255, 0.08);
+    --mh-seeker: #ff3b5c;
+    --mh-hider: #10b981;
+    --mh-amber: #f59e0b;
+    --mh-violet: #8b5cf6;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--mh-bg);
+    color: #f8fafc;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  }
+}
+
+.app-shell {
+  height: 100dvh;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  background: var(--mh-bg);
+}
+
+.glass-pill {
+  background: rgba(17, 20, 28, 0.78);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.glass-sheet {
+  background: rgba(15, 18, 25, 0.97);
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.72);
+}
+
+.hud-no-select {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+
+.safe-top {
+  padding-top: max(env(safe-area-inset-top, 0px), 10px);
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* MapLibre dark tweaks — keep attribution visible above BottomDock */
+.maplibregl-ctrl-bottom-right,
+.maplibregl-ctrl-bottom-left {
+  bottom: calc(max(env(safe-area-inset-bottom, 0px), 12px) + 92px) !important;
+  opacity: 0.65;
+  transform: scale(0.8);
+  transform-origin: bottom right;
+  pointer-events: auto;
+}
+.maplibregl-ctrl-attrib {
+  background: rgba(11, 13, 17, 0.65) !important;
+  color: rgba(255, 255, 255, 0.55) !important;
+  font-size: 9px !important;
+  border-radius: 6px !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: rgba(255, 255, 255, 0.65) !important;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes waveform {
+  0%,
+  100% {
+    height: 6px;
+  }
+  50% {
+    height: 20px;
+  }
+}
