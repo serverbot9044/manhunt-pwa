@@ -1131,23 +1131,45 @@ async function processClientMessage(
         }
       } else if (action === 'set_team') {
         const target = room.players[msg.payload.targetId];
-        if (target && ['seeker', 'hider', 'red', 'blue', 'spectator'].includes(msg.payload.team)) {
+        if (!target) return { error: 'Player not found.' };
+        if (['seeker', 'hider', 'red', 'blue', 'spectator'].includes(msg.payload.team)) {
           target.team = msg.payload.team;
         }
       } else if (action === 'randomize_teams') {
         const pool = Object.values(room.players).filter((p) => p.team !== 'spectator');
-        const shuffled = [...pool].sort(() => Math.random() - 0.5);
-        if (room.rules.mode === 'capture_the_flag') {
-          shuffled.forEach((p, idx) => {
-            p.team = idx % 2 === 0 ? 'red' : 'blue';
-          });
-        } else {
-          const seekerCount = Math.max(1, Math.floor(shuffled.length / 4));
-          shuffled.forEach((p, idx) => {
-            p.team = idx < seekerCount ? 'seeker' : 'hider';
-          });
+        if (pool.length === 0) return { error: 'No players to shuffle.' };
+
+        const prevTeams = new Map(pool.map((p) => [p.id, p.team]));
+        // Proper unbiased Fisher-Yates shuffle
+        const shuffled = [...pool];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
         }
-        pushAlert(room, 'Teams Randomized', 'Check your new assignment!', 'info');
+
+        const assign = (arr: Player[]) => {
+          if (room.rules.mode === 'capture_the_flag') {
+            arr.forEach((p, idx) => {
+              p.team = idx % 2 === 0 ? 'red' : 'blue';
+            });
+          } else {
+            const seekerCount =
+              arr.length <= 1 ? 1 : Math.max(1, Math.min(arr.length - 1, Math.floor(arr.length / 4)));
+            arr.forEach((p, idx) => {
+              p.team = idx < seekerCount ? 'seeker' : 'hider';
+            });
+          }
+        };
+
+        assign(shuffled);
+
+        // If 2+ players and everyone ended up on the exact same team as before, rotate by 1 so Shuffle visibly changes
+        if (pool.length >= 2 && shuffled.every((p) => p.team === prevTeams.get(p.id))) {
+          const rotated = [...shuffled.slice(1), shuffled[0]];
+          assign(rotated);
+        }
+
+        pushAlert(room, 'Teams Shuffled', 'Check your new team assignment!', 'info');
       } else if (action === 'grant_points') {
         const target = room.players[msg.payload.targetId];
         const delta = Number(msg.payload.delta || 0);

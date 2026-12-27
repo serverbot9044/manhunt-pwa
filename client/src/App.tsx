@@ -35,6 +35,7 @@ import {
   loadSession,
   registerPushSubscription,
   saveSession,
+  sendRoomAction,
   urlBase64ToUint8Array,
   type SavedSession,
 } from './lib/api';
@@ -288,6 +289,48 @@ export function App() {
     setStyleMode((m) => (m === '2d' ? '3d' : m === '3d' ? 'satellite' : '2d'));
   };
 
+  const dispatchAction = useCallback(
+    (type: string, payload?: any) => {
+      if (!session) return;
+      // Use HTTP REST immediately for critical admin actions OR when WebSocket is disconnected
+      const isReliableAdmin = type === 'admin_action';
+      if (isReliableAdmin) {
+        sendRoomAction({
+          roomCode: session.roomCode,
+          playerId: session.playerId,
+          sessionToken: session.sessionToken,
+          type,
+          payload,
+        })
+          .then((res) => {
+            if (res.snapshot) setSnapshot(res.snapshot);
+            if (payload?.action === 'randomize_teams') showToast('Teams shuffled!');
+          })
+          .catch((err: any) => {
+            // Fall back to WS if HTTP momentarily fails
+            if (!send({ type: type as any, payload })) {
+              showToast(err?.message || 'Action failed — check connection');
+            }
+          });
+        return;
+      }
+      if (!send({ type: type as any, payload })) {
+        sendRoomAction({
+          roomCode: session.roomCode,
+          playerId: session.playerId,
+          sessionToken: session.sessionToken,
+          type,
+          payload,
+        })
+          .then((res) => {
+            if (res.snapshot) setSnapshot(res.snapshot);
+          })
+          .catch((err: any) => showToast(err?.message || 'Reconnecting…'));
+      }
+    },
+    [session, send, showToast]
+  );
+
   const handleLeave = () => {
     clearSession();
     setSession(null);
@@ -449,7 +492,7 @@ export function App() {
             snapshot={snapshot}
             pushStatus={pushStatus}
             onEnablePush={() => void handleEnablePush()}
-            onAdminAction={(payload) => send({ type: 'admin_action', payload })}
+            onAdminAction={(payload) => dispatchAction('admin_action', payload)}
             onOpenZones={() => setActiveSheet('zones')}
           />
 
@@ -464,7 +507,7 @@ export function App() {
               setCaptureTarget(p);
               setActiveSheet('capture');
             }}
-            onAdminAction={(payload) => send({ type: 'admin_action', payload })}
+            onAdminAction={(payload) => dispatchAction('admin_action', payload)}
             onPingRequest={() => {
               send({ type: 'ping_request' });
               showToast('Manual ping triggered!');

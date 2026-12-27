@@ -102,6 +102,24 @@ export function joinRoom(input: {
   });
 }
 
+export function sendRoomAction(input: {
+  roomCode: string;
+  playerId: string;
+  sessionToken: string;
+  type: string;
+  payload?: any;
+}): Promise<{ ok: boolean; snapshot: RoomStateSnapshot }> {
+  return apiJson(`/api/rooms/${encodeURIComponent(input.roomCode)}/action`, {
+    method: 'POST',
+    body: JSON.stringify({
+      playerId: input.playerId,
+      sessionToken: input.sessionToken,
+      type: input.type,
+      payload: input.payload,
+    }),
+  });
+}
+
 export function fetchRecap(roomCode: string, playerId: string, sessionToken: string): Promise<any> {
   return apiJson(
     `/api/rooms/${encodeURIComponent(roomCode)}/recap?playerId=${encodeURIComponent(playerId)}`,
